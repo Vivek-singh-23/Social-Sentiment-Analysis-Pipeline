@@ -1,0 +1,5 @@
+.venv
+app/gcp-credentials.json
+.env
+__pycache__/
+*.pyc

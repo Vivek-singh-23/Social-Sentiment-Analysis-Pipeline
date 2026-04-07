@@ -1,0 +1,131 @@
+version: "3.9"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Social Sentiment Pipeline — Docker Compose
+#
+# Three services:
+#   producer  → reads posts.json, publishes to raw Event Hub (iot-raw-events)
+#   enricher  → consumes raw hub, enriches with user/hashtag metadata,
+#               republishes to iot-enriched-events
+#   router    → consumes enriched hub, publishes to GCP Pub/Sub
+#
+# Shared configuration is loaded from a single .env file.
+# depends_on ensures start ordering; use healthchecks for true readiness.
+# ──────────────────────────────────────────────────────────────────────────────
+services:
+
+  producer:
+    build:
+      context: ./producer
+      dockerfile: Dockerfile
+    container_name: sentiment_producer
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data:ro
+      - ./app/gcp-credentials.json:/app/gcp-credentials.json:ro
+    restart: "no" # IMPORTANT: batch job, don't restart
+    # REMOVE healthcheck completely
+
+  enricher:
+    build:
+      context: ./enricher
+      dockerfile: Dockerfile
+    container_name: sentiment_enricher
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data:ro
+      - ./app/gcp-credentials.json:/app/gcp-credentials.json:ro
+    depends_on:
+      - producer # ✅ simple dependency (no health condition)
+    restart: on-failure
+    # ❌ REMOVE healthcheck (optional but recommended for now)
+
+  router:
+    build:
+      context: ./router
+      dockerfile: Dockerfile
+    container_name: sentiment_router
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data:ro
+      - ./app/gcp-credentials.json:/app/gcp-credentials.json:ro
+    depends_on:
+      - enricher # ✅ simple dependency
+    restart: on-failure
+
+# services:
+
+#   producer:
+#     build:
+#       context: ./producer
+#       dockerfile: Dockerfile
+#     container_name: sentiment_producer
+#     env_file:
+#       - .env
+#     volumes:
+#       - ./data:/app/data:ro        # read-only mount of data files
+#     restart: on-failure
+#     healthcheck:
+#       # Producer is "healthy" once it has successfully sent at least one batch.
+#       # We probe the process exit code; a running process means it is still working.
+#       test: ["CMD", "pgrep", "-f", "producer.py"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 3
+#       start_period: 5s
+
+#   enricher:
+#     build:
+#       context: ./enricher
+#       dockerfile: Dockerfile
+#     container_name: sentiment_enricher
+#     env_file:
+#       - .env
+#     volumes:
+#       - ./data:/app/data:ro
+#     depends_on:
+#       producer:
+#         condition: service_healthy   # waits for producer healthcheck to pass
+#     restart: on-failure
+#     healthcheck:
+#       test: ["CMD", "pgrep", "-f", "enricher.py"]
+#       interval: 10s
+#       timeout: 5s
+#       retries: 3
+#       start_period: 10s
+
+#   router:
+#     build:
+#       context: ./router
+#       dockerfile: Dockerfile
+#     container_name: sentiment_router
+#     env_file:
+#       - .env
+#     volumes:
+#       - ./data:/app/data:ro
+#       # Mount your GCP service-account key JSON here:
+#       # - /path/to/gcp-credentials.json:/app/gcp-credentials.json:ro
+#     depends_on:
+#       enricher:
+#         condition: service_healthy   # waits for enricher healthcheck to pass
+#     restart: on-failure
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Note on depends_on:
+#   depends_on with condition: service_started only waits for the *container* to
+#   start, NOT for the application inside to be ready. Using
+#   condition: service_healthy (shown above) requires each service to declare a
+#   healthcheck and Docker evaluates actual readiness.
+#
+# --build flag:
+#   docker-compose up          → uses cached images if they exist
+#   docker-compose up --build  → forces a rebuild of all images before starting
+#
+# --scale flag:
+#   docker-compose up --scale enricher=3  → runs 3 replicas of the enricher;
+#   useful for horizontal scaling but requires a load-balancer / consumer group
+#   strategy to avoid duplicate processing.
+# ──────────────────────────────────────────────────────────────────────────────
