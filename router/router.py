@@ -37,9 +37,9 @@ logging.basicConfig(
 log = logging.getLogger(__name__)
 
 # ── Config ─────────────────────────────────────────────────────────────────────
-CONNECTION_STR = os.environ["EVENT_HUB_CONNECTION_STR"]
-ENRICHED_HUB = os.environ.get("ENRICHED_EVENT_HUB_NAME", "iot-enriched-events")
-CONSUMER_GROUP = os.environ.get("CONSUMER_GROUP", "$Default")
+ENRICHED_CONNECTION_STR = os.environ.get("ENRICHED_EVENT_HUB_CONNECTION_STR", os.environ.get("EVENT_HUB_CONNECTION_STR"))
+ENRICHED_HUB = os.environ.get("ENRICHED_EVENT_HUB_NAME", "vivek-retail-stream")
+CONSUMER_GROUP_ENRICHED = os.environ.get("CONSUMER_GROUP_ENRICHED", "macro_project_team2_enricher")
 
 GCP_PROJECT_ID = os.environ["GCP_PROJECT_ID"]
 PUBSUB_TOPIC = os.environ.get("PUBSUB_TOPIC", "social-sentiment-processed")
@@ -104,15 +104,15 @@ def main() -> None:
     log.info("Pub/Sub topic path: %s", topic_path)
 
     consumer = EventHubConsumerClient.from_connection_string(
-        conn_str=CONNECTION_STR,
-        consumer_group=CONSUMER_GROUP,
+        conn_str=ENRICHED_CONNECTION_STR,
+        consumer_group=CONSUMER_GROUP_ENRICHED,
         eventhub_name=ENRICHED_HUB,
     )
 
     log.info(
         "Listening on enriched Event Hub '%s' (consumer group=%s) …",
         ENRICHED_HUB,
-        CONSUMER_GROUP,
+        CONSUMER_GROUP_ENRICHED,
     )
 
     with consumer:
