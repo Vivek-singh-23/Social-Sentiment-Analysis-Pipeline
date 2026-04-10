@@ -38,11 +38,11 @@ log = logging.getLogger(__name__)
 
 # ── Config ─────────────────────────────────────────────────────────────────────
 ENRICHED_CONNECTION_STR = os.environ.get("ENRICHED_EVENT_HUB_CONNECTION_STR", os.environ.get("EVENT_HUB_CONNECTION_STR"))
-ENRICHED_HUB = os.environ.get("ENRICHED_EVENT_HUB_NAME", "vivek-retail-stream")
-CONSUMER_GROUP_ENRICHED = os.environ.get("CONSUMER_GROUP_ENRICHED", "macro_project_team2_enricher")
+ENRICHED_HUB = os.environ.get("ENRICHED_EVENT_HUB_NAME")
+CONSUMER_GROUP_ENRICHED = os.environ.get("CONSUMER_GROUP_ENRICHED")
 
 GCP_PROJECT_ID = os.environ["GCP_PROJECT_ID"]
-PUBSUB_TOPIC = os.environ.get("PUBSUB_TOPIC", "social-sentiment-processed")
+PUBSUB_TOPIC = os.environ.get("PUBSUB_TOPIC")
 
 
 def make_publisher() -> pubsub_v1.PublisherClient:

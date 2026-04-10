@@ -31,8 +31,8 @@ log = logging.getLogger(__name__)
 
 # ── Config from environment ────────────────────────────────────────────────────
 CONNECTION_STR = os.environ["EVENT_HUB_CONNECTION_STR"]
-EVENT_HUB_NAME = os.environ.get("EVENT_HUB_NAME", "case-study-vivek-singh")
-POSTS_FILE = os.environ.get("POSTS_FILE", "/app/data/posts.json")
+EVENT_HUB_NAME = os.environ.get("EVENT_HUB_NAME")
+POSTS_FILE = os.environ.get("POSTS_FILE")
 BATCH_SIZE = int(os.environ.get("BATCH_SIZE", 50))
 BATCH_DELAY = float(os.environ.get("BATCH_DELAY_SECONDS", 1.0))
 

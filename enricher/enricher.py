@@ -39,12 +39,12 @@ log = logging.getLogger(__name__)
 # ── Config ────────────────────────────────────────────────────────────────
 CONNECTION_STR = os.environ["EVENT_HUB_CONNECTION_STR"]
 ENRICHED_CONNECTION_STR = os.environ.get("ENRICHED_EVENT_HUB_CONNECTION_STR")
-RAW_HUB = os.environ.get("EVENT_HUB_NAME", "case-study-vivek-singh")
-ENRICHED_HUB = os.environ.get("ENRICHED_EVENT_HUB_NAME", "vivek-retail-stream")
-CONSUMER_GROUP = os.environ.get("CONSUMER_GROUP", "macro_project_team_2")
+RAW_HUB = os.environ.get("EVENT_HUB_NAME")
+ENRICHED_HUB = os.environ.get("ENRICHED_EVENT_HUB_NAME")
+CONSUMER_GROUP = os.environ.get("CONSUMER_GROUP")
 
-USERS_FILE = os.environ.get("USERS_FILE", "/app/data/users.json")
-HASHTAGS_FILE = os.environ.get("HASHTAGS_FILE", "/app/data/hashtags.json")
+USERS_FILE = os.environ.get("USERS_FILE")
+HASHTAGS_FILE = os.environ.get("HASHTAGS_FILE")
 
 # ── Helpers ───────────────────────────────────────────────────────────────
 def _load_json(path: str) -> list[Dict[str, Any]]:
@@ -154,8 +154,8 @@ def on_event(partition_context, event, users, hashtags, producer):
     except Exception as e:
         log.error("Error processing event: %s", e)
 
-    finally:
-        partition_context.update_checkpoint()
+    # finally:
+    #     partition_context.update_checkpoint()
 
 # ── Main ────────────────────────────────────────────────────────────────
 def main():
